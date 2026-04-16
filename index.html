@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Event Printing Press</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --C:#00B9D8;--M:#E6007E;--Y:#FFD100;--K:#0E0E0E;--W:#FFFFFF;
+  --g1:#F5F5F5;--g2:#E8E8E8;--muted:#888;
+  --rad:10px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Archivo',sans-serif;background:var(--W);color:var(--K);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* ── CMYK BAR ── */
+.cmyk-bar{display:flex;height:5px;width:100%;position:fixed;top:0;left:0;z-index:1000}
+.cmyk-bar span{flex:1}
+.cmyk-bar .c{background:var(--C)}.cmyk-bar .m{background:var(--M)}
+.cmyk-bar .y{background:var(--Y)}.cmyk-bar .k{background:var(--K)}
+
+/* ── STICKY NAV ── */
+.sticky-nav{
+  position:fixed;top:5px;left:0;right:0;z-index:999;
+  background:rgba(14,14,14,0.96);backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(255,255,255,0.07);
+}
+.nav-inner{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px;height:52px;gap:8px;
+}
+.nav-logo{
+  font-family:'Bebas Neue',sans-serif;font-size:20px;
+  color:var(--W);letter-spacing:1px;flex-shrink:0;
+  white-space:nowrap;
+}
+.nav-logo .c{color:var(--C)}.nav-logo .m{color:var(--M)}.nav-logo .y{color:var(--Y)}
+.nav-cats{
+  display:flex;gap:4px;overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;padding:6px 0;
+}
+.nav-cats::-webkit-scrollbar{display:none}
+.nav-cat{
+  flex-shrink:0;
+  padding:6px 14px;border-radius:20px;
+  font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  color:rgba(255,255,255,0.45);
+  cursor:pointer;border:none;background:transparent;
+  white-space:nowrap;transition:all .2s;
+  text-decoration:none;
+}
+.nav-cat:hover,.nav-cat.active{
+  background:var(--M);color:var(--W);
+}
+.nav-wa{
+  flex-shrink:0;
+  background:var(--M);color:var(--W);
+  border:none;border-radius:20px;
+  padding:7px 16px;font-size:11px;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;cursor:pointer;
+  text-decoration:none;white-space:nowrap;
+}
+
+/* ── HERO ── */
+.hero{
+  min-height:100svh;
+  background:var(--K);
+  display:flex;flex-direction:column;
+  justify-content:flex-end;
+  position:relative;overflow:hidden;
+  padding:80px 24px 40px;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:url('https://i.ibb.co/Q3sJJX5W/s-TAGE-FABRICATION-DONE-FOR-A-KAVI-SAMMELAN-DESIGNED-DELIVERED-AND-FABRICATED-ON-STAGE-BY-US.jpg') center/cover no-repeat;
+  opacity:0.3;
+}
+.hero-bg::after{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(to top,var(--K) 30%,transparent 100%);
+}
+.hero-content{position:relative;z-index:2}
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.12);
+  padding:6px 14px;border-radius:20px;
+  font-size:11px;letter-spacing:2px;text-transform:uppercase;
+  color:rgba(255,255,255,0.5);margin-bottom:20px;
+}
+.hero-eyebrow span{width:6px;height:6px;border-radius:50%;background:var(--M)}
+.hero-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(68px,16vw,140px);
+  line-height:.85;color:var(--W);
+  margin-bottom:20px;
+}
+.hero-title .c{color:var(--C)}.hero-title .m{color:var(--M)}.hero-title .y{color:var(--Y)}
+.hero-sub{
+  font-size:clamp(14px,3.5vw,17px);
+  color:rgba(255,255,255,0.55);
+  line-height:1.6;max-width:480px;margin-bottom:32px;
+}
+.hero-pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:36px}
+.hero-pill{
+  padding:8px 16px;border-radius:20px;
+  font-size:12px;font-weight:700;letter-spacing:.5px;
+  border:1px solid rgba(255,255,255,0.15);
+  color:rgba(255,255,255,0.7);
+}
+.hero-stats{
+  display:flex;gap:32px;flex-wrap:wrap;
+  padding-top:32px;border-top:1px solid rgba(255,255,255,0.08);
+}
+.h-stat big{
+  font-family:'Bebas Neue',sans-serif;font-size:44px;
+  display:block;line-height:1;
+}
+.h-stat:nth-child(1) big{color:var(--C)}
+.h-stat:nth-child(2) big{color:var(--M)}
+.h-stat:nth-child(3) big{color:var(--Y)}
+.h-stat small{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.3)}
+
+/* ── CLIENTS TICKER ── */
+.ticker{background:var(--M);overflow:hidden;padding:10px 0}
+.ticker-inner{
+  display:flex;gap:40px;align-items:center;
+  white-space:nowrap;animation:tick 30s linear infinite;
+}
+.ticker-inner:hover{animation-play-state:paused}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.ticker-item{
+  font-size:11px;font-weight:700;letter-spacing:2px;
+  text-transform:uppercase;color:rgba(255,255,255,0.8);flex-shrink:0;
+}
+.ticker-dot{color:rgba(255,255,255,0.3);flex-shrink:0}
+
+/* ── SECTION WRAPPER ── */
+.sec{padding:56px 0 48px;scroll-margin-top:60px}
+.sec-head{padding:0 24px;margin-bottom:28px}
+.sec-num{
+  font-size:10px;letter-spacing:4px;text-transform:uppercase;
+  color:var(--M);font-weight:700;margin-bottom:6px;display:block;
+}
+.sec-title{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(32px,7vw,52px);line-height:1;
+  margin-bottom:8px;
+}
+.sec-blurb{font-size:14px;color:var(--muted);line-height:1.6;max-width:500px}
+.sec.dark{background:var(--K);color:var(--W)}
+.sec.dark .sec-num{color:var(--C)}
+.sec.dark .sec-blurb{color:rgba(255,255,255,0.45)}
+.sec.light{background:var(--g1)}
+
+/* ── CAROUSEL ── */
+.carousel-wrap{position:relative}
+.carousel{
+  display:flex;gap:12px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding:0 24px 4px;
+  scroll-snap-type:x mandatory;
+}
+.carousel::-webkit-scrollbar{display:none}
+.car-item{
+  flex-shrink:0;
+  scroll-snap-align:start;
+  position:relative;overflow:hidden;
+  border-radius:var(--rad);
+}
+.car-item img{display:block;width:100%;height:100%;object-fit:cover}
+.car-cap{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(transparent,rgba(0,0,0,0.8));
+  padding:28px 14px 12px;
+  color:var(--W);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+}
+
+/* item sizes */
+.car-sq{width:260px;height:260px}
+.car-port{width:200px;height:300px}
+.car-land{width:320px;height:220px}
+.car-wide{width:360px;height:240px}
+.car-tall{width:220px;height:340px}
+
+/* ── PRICE PILLS ROW ── */
+.price-row{
+  display:flex;gap:10px;padding:16px 24px 0;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.price-row::-webkit-scrollbar{display:none}
+.price-pill{
+  flex-shrink:0;
+  display:flex;flex-direction:column;
+  background:var(--W);border:1.5px solid var(--K);
+  border-radius:var(--rad);padding:14px 18px;min-width:130px;
+}
+.sec.dark .price-pill{background:rgba(255,255,255,0.05);border-color:rgba(255,255,255,0.12)}
+.pp-name{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.sec.dark .pp-name{color:rgba(255,255,255,0.35)}
+.pp-price{
+  font-family:'Bebas Neue',sans-serif;font-size:28px;line-height:1;
+}
+.pp-note{font-size:10px;color:var(--muted);margin-top:3px}
+.sec.dark .pp-note{color:rgba(255,255,255,0.3)}
+.pp-c{color:var(--C)}.pp-m{color:var(--M)}.pp-y{color:var(--Y)}.pp-k{color:var(--K)}
+.sec.dark .pp-k{color:var(--W)}
+
+/* ── HOT ITEMS SECTION ── */
+.hot-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+  padding:0 24px;
+}
+.hot-card{
+  border-radius:var(--rad);overflow:hidden;
+  position:relative;cursor:pointer;
+}
+.hot-card img{width:100%;height:180px;object-fit:cover;display:block}
+.hot-card-body{
+  padding:14px;background:var(--K);
+}
+.hc-tag{
+  display:inline-block;
+  font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  padding:3px 10px;border-radius:10px;margin-bottom:8px;
+}
+.hc-name{font-size:14px;font-weight:700;color:var(--W);margin-bottom:4px}
+.hc-price{
+  font-family:'Bebas Neue',sans-serif;font-size:22px;
+}
+.hc1 .hc-tag{background:rgba(0,185,216,0.2);color:var(--C)}
+.hc1 .hc-price{color:var(--C)}
+.hc2 .hc-tag{background:rgba(230,0,126,0.2);color:var(--M)}
+.hc2 .hc-price{color:var(--M)}
+.hc3 .hc-tag{background:rgba(255,209,0,0.15);color:var(--Y)}
+.hc3 .hc-price{color:var(--Y)}
+.hc4 .hc-tag{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.6)}
+.hc4 .hc-price{color:var(--W)}
+
+/* ── FEATURE SPLIT ── */
+.feat-split{
+  display:grid;grid-template-columns:1fr 1fr;
+  min-height:400px;
+}
+@media(max-width:600px){.feat-split{grid-template-columns:1fr}}
+.fs-photo{position:relative;min-height:300px;overflow:hidden}
+.fs-photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.fs-content{
+  padding:40px 28px;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.fs-content h2{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(28px,4vw,44px);line-height:1;margin-bottom:12px;
+}
+.fs-content p{font-size:13px;line-height:1.8;margin-bottom:8px}
+.fs-steps{margin-top:20px;display:flex;flex-direction:column;gap:12px}
+.fs-step{display:flex;gap:12px;align-items:flex-start}
+.fs-step-n{
+  font-family:'Bebas Neue',sans-serif;font-size:24px;
+  min-width:28px;line-height:1.1;
+}
+.fs-step p{font-size:12px;line-height:1.6;opacity:.65}
+
+/* ── GAME SECTION ── */
+.game-showcase{
+  padding:0 24px;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;
+}
+@media(max-width:500px){.game-showcase{grid-template-columns:1fr}}
+.game-main-img{
+  grid-column:1/-1;height:280px;border-radius:var(--rad);
+  overflow:hidden;position:relative;
+}
+.game-main-img img{width:100%;height:100%;object-fit:cover}
+.game-card{border-radius:var(--rad);overflow:hidden;position:relative}
+.game-card img{width:100%;height:200px;object-fit:cover;display:block}
+.game-label{
+  position:absolute;bottom:10px;left:10px;
+  background:rgba(0,0,0,0.75);backdrop-filter:blur(4px);
+  color:var(--W);font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  padding:5px 10px;border-radius:6px;
+}
+.game-tag-strip{
+  display:flex;flex-wrap:wrap;gap:8px;
+  padding:16px 24px 0;
+}
+.g-tag{
+  padding:6px 14px;border-radius:16px;
+  font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  background:rgba(0,185,216,0.1);color:var(--C);
+  border:1px solid rgba(0,185,216,0.2);
+}
+
+/* ── NEON CARDS ── */
+.neon-cards{
+  display:flex;gap:12px;padding:0 24px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.neon-cards::-webkit-scrollbar{display:none}
+.neon-card{
+  flex-shrink:0;width:240px;height:320px;
+  border-radius:var(--rad);overflow:hidden;
+  position:relative;scroll-snap-align:start;
+}
+.neon-card img{width:100%;height:100%;object-fit:cover}
+.neon-card-label{
+  position:absolute;bottom:0;left:0;right:0;
+  background:linear-gradient(transparent,rgba(0,0,0,0.85));
+  padding:30px 14px 14px;
+  color:var(--W);font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+}
+
+/* ── APPAREL ── */
+.apparel-row{
+  display:flex;gap:12px;padding:0 24px;
+  overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+}
+.apparel-row::-webkit-scrollbar{display:none}
+.apparel-item{
+  flex-shrink:0;width:220px;height:280px;
+  border-radius:var(--rad);overflow:hidden;position:relative;
+}
+.apparel-item img{width:100%;height:100%;object-fit:cover}
+
+/* ── PRICING OVERVIEW ── */
+.pricing-table{
+  margin:0 24px;
+  border:1.5px solid var(--K);
+  border-radius:var(--rad);overflow:hidden;
+}
+.pt-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:16px 20px;border-bottom:1px solid rgba(0,0,0,0.07);
+}
+.pt-row:last-child{border-bottom:none}
+.pt-row:nth-child(even){background:var(--g1)}
+.pt-name{font-size:13px;font-weight:700}
+.pt-price{
+  font-family:'Bebas Neue',sans-serif;font-size:22px;
+}
+.pt-note{font-size:10px;color:var(--muted)}
+.pt1{color:var(--C)}.pt2{color:var(--M)}.pt3{color:var(--Y)}
+.pt4{color:var(--C)}.pt5{color:var(--M)}.pt6{color:var(--Y)}
+.pt7{color:var(--C)}.pt8{color:var(--M)}
+
+/* ── CTA ── */
+.cta-block{
+  background:var(--K);
+  padding:64px 24px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.cta-block::before{
+  content:'EPP';
+  font-family:'Bebas Neue',sans-serif;
+  font-size:260px;
+  position:absolute;
+  left:50%;top:50%;transform:translate(-50%,-50%);
+  color:rgba(255,255,255,0.025);
+  line-height:1;white-space:nowrap;pointer-events:none;
+}
+.cta-block h2{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(44px,10vw,88px);line-height:.9;
+  color:var(--W);position:relative;z-index:1;margin-bottom:14px;
+}
+.cta-block h2 .m{color:var(--M)}.cta-block h2 .c{color:var(--C)}
+.cta-block p{
+  font-size:15px;color:rgba(255,255,255,0.45);
+  max-width:380px;margin:0 auto 36px;line-height:1.7;
+  position:relative;z-index:1;
+}
+.cta-btns{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:12px;
+  position:relative;z-index:1;margin-bottom:48px;
+}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:14px 28px;border-radius:8px;font-family:'Archivo',sans-serif;
+  font-size:13px;font-weight:700;letter-spacing:.5px;
+  cursor:pointer;border:none;text-decoration:none;transition:opacity .2s;
+}
+.btn:hover{opacity:.82}
+.btn-m{background:var(--M);color:var(--W)}
+.btn-c{background:var(--C);color:var(--K)}
+.btn-out{background:transparent;color:var(--W);border:1.5px solid rgba(255,255,255,0.25)}
+.cta-meta{
+  display:flex;justify-content:center;flex-wrap:wrap;gap:28px;
+  padding-top:32px;border-top:1px solid rgba(255,255,255,0.07);
+  position:relative;z-index:1;
+}
+.cm-item strong{display:block;color:var(--W);font-size:13px;margin-bottom:3px}
+.cm-item span{font-size:11px;color:rgba(255,255,255,0.3)}
+
+/* ── FLOATING WA ── */
+.wa-float{
+  position:fixed;bottom:24px;right:20px;z-index:998;
+  background:var(--M);color:var(--W);
+  padding:13px 20px;border-radius:28px;
+  font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;
+  box-shadow:0 6px 24px rgba(230,0,126,0.4);
+  text-decoration:none;
+  display:flex;align-items:center;gap:8px;
+  animation:pulse 3s infinite;
+}
+@keyframes pulse{
+  0%,100%{box-shadow:0 6px 24px rgba(230,0,126,0.4)}
+  50%{box-shadow:0 6px 36px rgba(230,0,126,0.65)}
+}
+.wa-float svg{width:18px;height:18px;fill:currentColor}
+
+/* ── SECTION DIVIDER ── */
+.div4{display:flex;height:4px}
+.div4 span{flex:1}
+.div4 .c{background:var(--C)}.div4 .m{background:var(--M)}
+.div4 .y{background:var(--Y)}.div4 .k{background:var(--K)}
+
+/* ── FOOTER ── */
+.footer{
+  background:#080808;padding:24px;
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;
+}
+.f-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;color:var(--W)}
+.f-logo .c{color:var(--C)}.f-logo .m{color:var(--M)}.f-logo .y{color:var(--Y)}
+.f-reg{font-size:10px;color:rgba(255,255,255,0.2);line-height:1.7}
+.f-dots{display:flex;gap:5px}
+.f-dots span{width:8px;height:8px;border-radius:50%}
+.f-dots .c{background:var(--C)}.f-dots .m{background:var(--M)}
+.f-dots .y{background:var(--Y)}.f-dots .w{background:rgba(255,255,255,0.2)}
+
+/* ── UTILITY ── */
+.pt-8{padding-top:8px}.mt-0{margin-top:0}
+@media(max-width:500px){
+  .hot-grid{grid-template-columns:1fr 1fr}
+  .hot-card img{height:140px}
+}
+</style>
+</head>
+<body>
+
+<!-- CMYK TOP -->
+<div class="cmyk-bar"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- STICKY NAV -->
+<nav class="sticky-nav">
+  <div class="nav-inner">
+    <div class="nav-logo"><span class="c">E</span><span class="m">P</span><span class="y">P</span></div>
+    <div class="nav-cats">
+      <a class="nav-cat" href="#hot">🔥 Hot</a>
+      <a class="nav-cat" href="#backdrops">Backdrops</a>
+      <a class="nav-cat" href="#standees">Standees</a>
+      <a class="nav-cat" href="#collaterals">Collaterals</a>
+      <a class="nav-cat" href="#wedding">Wedding</a>
+      <a class="nav-cat" href="#newspaper">Newspaper</a>
+      <a class="nav-cat" href="#games">Games</a>
+      <a class="nav-cat" href="#neon">Neon</a>
+      <a class="nav-cat" href="#apparel">Apparel</a>
+      <a class="nav-cat" href="#pricing">Pricing</a>
+    </div>
+    <a class="nav-wa" href="https://wa.me/918910264234">WhatsApp</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-eyebrow"><span></span>Kolkata · Est. 2021 · 500+ Events</div>
+    <div class="hero-title">
+      <span class="c">E</span>VENT<br>
+      <span class="m">P</span>RINTING<br>
+      <span class="y">P</span>RESS
+    </div>
+    <p class="hero-sub">Brief us once. We design, print, deliver & install. Same-day possible. Pan-India delivery.</p>
+    <div class="hero-pills">
+      <span class="hero-pill">Large Format</span>
+      <span class="hero-pill">Wedding Stationery</span>
+      <span class="hero-pill">Custom Games</span>
+      <span class="hero-pill">Neon Signs</span>
+      <span class="hero-pill">In-House Print</span>
+    </div>
+    <div class="hero-stats">
+      <div class="h-stat"><big>500+</big><small>Events Done</small></div>
+      <div class="h-stat"><big>7 Yrs</big><small>In Events</small></div>
+      <div class="h-stat"><big>24hr</big><small>Turnaround</small></div>
+    </div>
+  </div>
+</div>
+
+<!-- CLIENTS TICKER -->
+<div class="ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item">Lions International 322B1</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Rotary District 3250</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Leo District 322B1</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Emerald Events</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Lions Club Howrah</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">ACAE</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Sanjay Saraf SSEI</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Ulurn.in</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Ramgarh Nagarik Parishad</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Lions International 322B1</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Rotary District 3250</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Leo District 322B1</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Emerald Events</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Lions Club Howrah</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">ACAE</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Sanjay Saraf SSEI</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Ulurn.in</span><span class="ticker-dot">·</span>
+    <span class="ticker-item">Ramgarh Nagarik Parishad</span><span class="ticker-dot">·</span>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ HOT ITEMS ═══ -->
+<div class="sec" id="hot">
+  <div class="sec-head">
+    <span class="sec-num">Most Ordered</span>
+    <div class="sec-title">What event managers<br>order every time.</div>
+  </div>
+  <div class="hot-grid">
+    <div class="hot-card hc1">
+      <img src="https://i.ibb.co/dwcKm8PP/s-TAGE-FABRICATION-DONE-FOR-A-KAVI-SAMMELAN-DESIGNED-DELIVERED-AND-FABRICATED-ON-STAGE-BY-US-2.jpg" alt="Stage Backdrop">
+      <div class="hot-card-body">
+        <span class="hc-tag">Most Popular</span>
+        <div class="hc-name">Stage Backdrop</div>
+        <div class="hc-price pp-c">₹10+/sqft</div>
+      </div>
+    </div>
+    <div class="hot-card hc2">
+      <img src="https://i.ibb.co/4gNmkjNM/branding-standee-desgined-and-delivered-by-us.jpg" alt="Standee">
+      <div class="hot-card-body">
+        <span class="hc-tag">Fast Mover</span>
+        <div class="hc-name">Roll-Up Standee</div>
+        <div class="hc-price pp-m">₹2,500</div>
+      </div>
+    </div>
+    <div class="hot-card hc3">
+      <img src="https://i.ibb.co/DgPMVD6v/customized-full-color-lanyards.jpg" alt="ID Cards Lanyards">
+      <div class="hot-card-body">
+        <span class="hc-tag">Corporate Hit</span>
+        <div class="hc-name">ID Cards + Lanyards</div>
+        <div class="hc-price pp-y">₹3,275/39pc</div>
+      </div>
+    </div>
+    <div class="hot-card hc4">
+      <img src="https://i.ibb.co/CpQ1dQs9/SUNBOARD-CUTOUTS-FOR-A-STAGE-SETUP.jpg" alt="Sunboard Cutouts">
+      <div class="hot-card-body">
+        <span class="hc-tag">Stage Essential</span>
+        <div class="hc-name">Sunboard Cutouts</div>
+        <div class="hc-price">₹75+/sqft</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ BACKDROPS ═══ -->
+<div class="sec light" id="backdrops">
+  <div class="sec-head">
+    <span class="sec-num">01 — Large Format</span>
+    <div class="sec-title">Backdrops, Flex<br>& Stage Branding</div>
+    <p class="sec-blurb">Designed, printed, delivered and installed. Same-night available.</p>
+  </div>
+  <div class="carousel">
+    <div class="car-item car-wide">
+      <img src="https://i.ibb.co/Q3sJJX5W/s-TAGE-FABRICATION-DONE-FOR-A-KAVI-SAMMELAN-DESIGNED-DELIVERED-AND-FABRICATED-ON-STAGE-BY-US.jpg" alt="Stage Kavi Sammelan">
+      <div class="car-cap">Stage Fabrication — Kavi Sammelan</div>
+    </div>
+    <div class="car-item car-wide">
+      <img src="https://i.ibb.co/dwcKm8PP/s-TAGE-FABRICATION-DONE-FOR-A-KAVI-SAMMELAN-DESIGNED-DELIVERED-AND-FABRICATED-ON-STAGE-BY-US-2.jpg" alt="Stage 2">
+      <div class="car-cap">Designed + Fabricated On-Stage</div>
+    </div>
+    <div class="car-item car-wide">
+      <img src="https://i.ibb.co/xS2QsmXM/flex-delivered-by-us-the-night-before-the-event.jpg" alt="Flex night before">
+      <div class="car-cap">Flex — Delivered Night Before</div>
+    </div>
+    <div class="car-item car-wide">
+      <img src="https://i.ibb.co/RT757dQz/Backdrop-made-up-of-flex-and-sunboard-cutouts.jpg" alt="Flex + sunboard backdrop">
+      <div class="car-cap">Flex + Sunboard Cutout Backdrop</div>
+    </div>
+    <div class="car-item car-wide">
+      <img src="https://i.ibb.co/5WWWMG4K/the-back-wall-with-sponsors-names-in-typography-design-designed-and-delivered-by-us.jpg" alt="Sponsors wall">
+      <div class="car-cap">Sponsors Typography Wall</div>
+    </div>
+    <div class="car-item car-wide">
+      <img src="https://i.ibb.co/gZdGSXsB/sponsors-typography-design-backdrop-designed-and-delivered-by-us.jpg" alt="Typography backdrop">
+      <div class="car-cap">Typography Design Backdrop</div>
+    </div>
+    <div class="car-item car-wide">
+      <img src="https://i.ibb.co/1YK83nCK/HELPDESK-DESIGNED-PRINTED-AND-DELIVERED-BY-US.jpg" alt="Helpdesk">
+      <div class="car-cap">Helpdesk — Designed & Delivered</div>
+    </div>
+    <div class="car-item car-wide">
+      <img src="https://i.ibb.co/ym7s7kjY/branding-for-a-cart.jpg" alt="Cart branding">
+      <div class="car-cap">Cart Branding</div>
+    </div>
+  </div>
+  <div class="price-row">
+    <div class="price-pill"><div class="pp-name">Flex Print</div><div class="pp-price pp-c">₹10+</div><div class="pp-note">per sq. ft.</div></div>
+    <div class="price-pill"><div class="pp-name">Sunboard</div><div class="pp-price pp-m">₹60+</div><div class="pp-note">per sq. ft.</div></div>
+    <div class="price-pill"><div class="pp-name">Vinyl</div><div class="pp-price pp-y">₹25+</div><div class="pp-note">per sq. ft.</div></div>
+    <div class="price-pill"><div class="pp-name">Installation</div><div class="pp-price pp-k">Kolkata</div><div class="pp-note">+ significant outstation</div></div>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ STANDEES & CUTOUTS ═══ -->
+<div class="sec dark" id="standees">
+  <div class="sec-head">
+    <span class="sec-num">02 — Standees & Cutouts</span>
+    <div class="sec-title">Standees, Cutouts<br>& Selfie Corners</div>
+    <p class="sec-blurb">Sunboard, MDF, Acrylic. Custom shapes. Flatbed-cut.</p>
+  </div>
+  <div class="carousel">
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/TDktTyH6/SUNBOARD-CUTOUTS-FOR-A-CANDYLAND-THEMED-EVENTS.jpg" alt="Candyland cutouts">
+      <div class="car-cap">Candyland Theme Cutouts</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/CpQ1dQs9/SUNBOARD-CUTOUTS-FOR-A-STAGE-SETUP.jpg" alt="Stage cutouts">
+      <div class="car-cap">Stage Setup Cutouts</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/4gNmkjNM/branding-standee-desgined-and-delivered-by-us.jpg" alt="Branding standee">
+      <div class="car-cap">Roll-Up Standee</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/fGxNx3QD/Selfie-Corner-using-a-3mm-Sunboard-Frame-Designed-and-delivered-by-us.jpg" alt="Selfie corner">
+      <div class="car-cap">Selfie Corner — 3mm Sunboard</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/bgShFyD7/cutouts-as-coupons-for-a-wedflix-sangeet-game.jpg" alt="Cutout coupons">
+      <div class="car-cap">Cutout Coupons — Wedflix</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/mFXbc8sQ/same-event-with-flex-delivered-by-us-the-night-before-the-event.jpg" alt="Event flex">
+      <div class="car-cap">Overnight Delivery</div>
+    </div>
+  </div>
+  <div class="price-row">
+    <div class="price-pill"><div class="pp-name">Sunboard</div><div class="pp-price pp-c">₹75+</div><div class="pp-note">per sq. ft.</div></div>
+    <div class="price-pill"><div class="pp-name">MDF</div><div class="pp-price pp-m">₹95+</div><div class="pp-note">per sq. ft.</div></div>
+    <div class="price-pill"><div class="pp-name">Acrylic</div><div class="pp-price pp-y">₹150+</div><div class="pp-note">per sq. ft.</div></div>
+    <div class="price-pill"><div class="pp-name">Roll-Up</div><div class="pp-price pp-k">₹2,500</div><div class="pp-note">per standee</div></div>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ COLLATERALS ═══ -->
+<div class="sec" id="collaterals">
+  <div class="sec-head">
+    <span class="sec-num">03 — Event Collaterals</span>
+    <div class="sec-title">Badges, Lanyards,<br>Tags & Placards</div>
+    <p class="sec-blurb">Every touchpoint branded. ID cards, wristbands, luggage tags, airport placards.</p>
+  </div>
+  <div class="carousel">
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/4n5kqCYc/badges-rectangle-golden.jpg" alt="Badges golden">
+      <div class="car-cap">Golden Rectangle Badges</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/DgPMVD6v/customized-full-color-lanyards.jpg" alt="Full color lanyards">
+      <div class="car-cap">Full-Colour Lanyards</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/zVDgbrvY/EVENT-WRIST-BANDS.jpg" alt="Wristbands">
+      <div class="car-cap">Event Wristbands</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/rKFJYLNc/AIRPORT-RECEIVING-PLACARDS.jpg" alt="Airport placards">
+      <div class="car-cap">Airport Placards</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/hFzm6vRd/pvc-luggage-tags.jpg" alt="PVC luggage tags">
+      <div class="car-cap">PVC Luggage Tags</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/Cs4TKTr0/pvc-l-UGGAGE-TAGS-CUSTOMIZED-NAMES.jpg" alt="Custom name tags">
+      <div class="car-cap">Custom Name Tags</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/d09wYwkT/pvc-luggage-tags-getting-ready-for-courier.jpg" alt="Tags for courier">
+      <div class="car-cap">Pan-India Courier</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/jkrRyZtb/VALET-TAGS-WITH-GLOSS-FINISHING.jpg" alt="Valet tags">
+      <div class="car-cap">Valet Tags — Gloss Finish</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/RTrpbJV5/BTR-Board-to-Read.jpg" alt="BTR Board">
+      <div class="car-cap">Board to Read (BTR)</div>
+    </div>
+  </div>
+  <div class="price-row">
+    <div class="price-pill"><div class="pp-name">ID + Lanyard</div><div class="pp-price pp-c">₹3,275</div><div class="pp-note">39 pcs set</div></div>
+    <div class="price-pill"><div class="pp-name">PVC Tag</div><div class="pp-price pp-m">₹20</div><div class="pp-note">per piece</div></div>
+    <div class="price-pill"><div class="pp-name">Paper Tag</div><div class="pp-price pp-y">₹8</div><div class="pp-note">per piece</div></div>
+    <div class="price-pill"><div class="pp-name">Acrylic Tag</div><div class="pp-price pp-k">₹32</div><div class="pp-note">per piece</div></div>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ COUPONS & PACKAGING ═══ -->
+<div class="sec light" id="packaging">
+  <div class="sec-head">
+    <span class="sec-num">04 — Coupons, Cards & Packaging</span>
+    <div class="sec-title">Custom-Cut.<br>Any Shape. Any Finish.</div>
+    <p class="sec-blurb">350 GSM coupons, event currencies, thank-you cards, printed boxes, giveaway packaging.</p>
+  </div>
+  <div class="carousel">
+    <div class="car-item car-land">
+      <img src="https://i.ibb.co/RTBfTq6X/350-GSM-Coupons-custom-cut-to-different-shapes.jpg" alt="350 GSM coupons">
+      <div class="car-cap">350 GSM Custom-Cut Coupons</div>
+    </div>
+    <div class="car-item car-land">
+      <img src="https://i.ibb.co/PZyb808K/350-GSM-Coupons-custom-cut-to-different-shapes-2.jpg" alt="Coupons shapes 2">
+      <div class="car-cap">Any Shape — Flatbed Cut</div>
+    </div>
+    <div class="car-item car-land">
+      <img src="https://i.ibb.co/1GQM0WFQ/THANK-YOU-CARD-VELVET-TOUCH-FINISH.jpg" alt="Thank you velvet">
+      <div class="car-cap">Thank-You — Velvet Touch</div>
+    </div>
+    <div class="car-item car-land">
+      <img src="https://i.ibb.co/ZpDgLKC7/Thank-you-card-and-drawstring-bag-for-earring-packageing-picture-better.jpg" alt="Thank you + drawstring bag">
+      <div class="car-cap">Card + Drawstring Bag Packaging</div>
+    </div>
+    <div class="car-item car-land">
+      <img src="https://i.ibb.co/tMJ405HK/Candle-giveaway-packaging-for-wedding-favors.jpg" alt="Candle packaging">
+      <div class="car-cap">Candle Giveaway — Wedding Favors</div>
+    </div>
+    <div class="car-item car-land">
+      <img src="https://i.ibb.co/Xr9xw0zp/Accent-decor-boxes-for-a-chumbak-theme-decor-pictue-2-better-picture.jpg" alt="Chumbak boxes">
+      <div class="car-cap">Chumbak Theme Accent Boxes</div>
+    </div>
+    <div class="car-item car-land">
+      <img src="https://i.ibb.co/gxKM6w2/earring-cards-with-hoops.jpg" alt="Earring cards">
+      <div class="car-cap">Earring Cards with Hoops</div>
+    </div>
+    <div class="car-item car-land">
+      <img src="https://i.ibb.co/h1RWtyMM/VISITNG-CARD-FRONT.jpg" alt="Visiting card front">
+      <div class="car-cap">Visiting Card — Front</div>
+    </div>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ WEDDING STATIONERY ═══ -->
+<div class="sec dark" id="wedding">
+  <div class="sec-head">
+    <span class="sec-num">05 — Wedding Stationery</span>
+    <div class="sec-title">Itineraries, Welcome<br>Letters & Programmes</div>
+    <p class="sec-blurb">250–350 GSM paper · MDF · Acrylic · Gloss · Matt · Velvet · Any custom cut</p>
+  </div>
+  <div class="carousel">
+    <div class="car-item car-port">
+      <img src="https://i.ibb.co/23NdLWvN/CIRCLE-SWIVEL-WINDOW-CUT-WEDDING-ITINERARY.jpg" alt="Circle swivel cut">
+      <div class="car-cap">Circle Swivel Window Cut</div>
+    </div>
+    <div class="car-item car-port">
+      <img src="https://i.ibb.co/7D900Vs/design-mockup-of-a-wedding-itinerary-no-Fold.jpg" alt="Itinerary no fold">
+      <div class="car-cap">Single-Sheet Itinerary</div>
+    </div>
+    <div class="car-item car-port">
+      <img src="https://i.ibb.co/vGXKWtT/design-mockup-of-a-wedding-itinerary-outside-bifold.jpg" alt="Bifold outside">
+      <div class="car-cap">Bifold — Outside</div>
+    </div>
+    <div class="car-item car-port">
+      <img src="https://i.ibb.co/MDbx8Gzt/Design-mickup-of-a-wedding-itinerary-inside-bifold.jpg" alt="Bifold inside">
+      <div class="car-cap">Bifold — Inside Spread</div>
+    </div>
+    <div class="car-item car-port">
+      <img src="https://i.ibb.co/hRHgbg86/WELCOME-LETTER-BIFOLD-WITH-VELVET-TOUCH.jpg" alt="Welcome letter velvet">
+      <div class="car-cap">Welcome Letter — Velvet Touch</div>
+    </div>
+    <div class="car-item car-port">
+      <img src="https://i.ibb.co/TDxN18Wz/w-ELCOME-n-OTE.jpg" alt="Welcome note">
+      <div class="car-cap">Welcome Note</div>
+    </div>
+    <div class="car-item car-port">
+      <img src="https://i.ibb.co/3yK28nyf/Key-Jackets-made-with-300-gsm-paper.jpg" alt="Key jackets">
+      <div class="car-cap">Key Jackets — 300 GSM</div>
+    </div>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ WEDDING NEWSPAPER ═══ -->
+<div id="newspaper">
+  <div class="feat-split">
+    <div class="fs-photo">
+      <img src="https://i.ibb.co/WwkNKVK/Wedding-NEwspaper-printed-and-being-stacked-midnight-of-the-event-itself.jpg" alt="Wedding newspaper stacked">
+    </div>
+    <div class="fs-content" style="background:var(--Y);color:var(--K)">
+      <span style="font-size:10px;letter-spacing:4px;text-transform:uppercase;font-weight:700;opacity:.5;margin-bottom:8px;display:block">06 — Signature Experience</span>
+      <h2 style="color:var(--K)">The Wedding Newspaper</h2>
+      <p style="color:rgba(0,0,0,0.65)">A live newspaper — designed, printed, and slid under guest doors before they wake up.</p>
+      <div class="fs-steps">
+        <div class="fs-step">
+          <div class="fs-step-n" style="color:var(--K)">01</div>
+          <p style="color:rgba(0,0,0,0.65)">Our journalist + photographer covers your full 2–3 day wedding</p>
+        </div>
+        <div class="fs-step">
+          <div class="fs-step-n" style="color:var(--K)">02</div>
+          <p style="color:rgba(0,0,0,0.65)">Layout & printing done overnight — same night as the event</p>
+        </div>
+        <div class="fs-step">
+          <div class="fs-step-n" style="color:var(--K)">03</div>
+          <p style="color:rgba(0,0,0,0.65)">Newspapers slid under guest doors before morning chai</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ WEDDING EXPERIENTIALS ═══ -->
+<div class="sec light" id="experiential">
+  <div class="sec-head">
+    <span class="sec-num">07 — Wedding Experientials</span>
+    <div class="sec-title">Rose Cones. Souvenirs.<br>Glass Bells & More.</div>
+    <p class="sec-blurb">Flower cones for pheras, phoolon ki holi, laser-engraved wooden souvenirs, Sangeet concept design.</p>
+  </div>
+  <div class="carousel">
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/93n7Yd4R/ROSE-CONES-D1-P1.jpg" alt="Rose cones 1">
+      <div class="car-cap">Rose Cones — Pheras</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/B2HXHYYz/ROSE-CONES-D1-P2.jpg" alt="Rose cones 2">
+      <div class="car-cap">Phoolon Ki Holi</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/wZ0Cg59p/souvenir-custom-made-for-felicitation-purpose-made-up-of-wood-and-laser-engraving-for-customization.jpg" alt="Wooden souvenir">
+      <div class="car-cap">Laser-Engraved Souvenir</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/TMjfSWz5/chumbak-theme-cabana-decor-flex-and-required-sunboards-delivered-to-the-decorator-for-fabrication.jpg" alt="Chumbak cabana">
+      <div class="car-cap">Chumbak Theme Cabana</div>
+    </div>
+    <div class="car-item car-sq">
+      <img src="https://i.ibb.co/b5NX89fb/chumbak-theme-decor-flex-and-required-sunboards-delivered-to-the-decorator-for-fabrication.jpg" alt="Chumbak decor">
+      <div class="car-cap">Theme Decor Delivered</div>
+    </div>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ RESET GAMES ═══ -->
+<div class="sec dark" id="games">
+  <div class="sec-head">
+    <span class="sec-num">08 — In Partnership with RESET</span>
+    <div class="sec-title">Custom Event Games.<br>One Concept. One Event.</div>
+    <p class="sec-blurb">Exclusively conceptualised, designed and fabricated for your event. No one else gets the same game.</p>
+  </div>
+  <div class="game-showcase">
+    <div class="game-main-img">
+      <img src="https://i.ibb.co/C5tQLKcS/wide-shot-of-people-playing-the-Candy-Crush-Large-16x16-foot-game-conceptualized-by-reset-printed-de.jpg" alt="Candy Crush 16x16">
+      <div class="car-cap" style="font-size:12px">16×16 ft Candy Crush — Live Event</div>
+    </div>
+    <div class="game-card">
+      <img src="https://i.ibb.co/HTknFL5G/Candy-Crush-Large-16x16-foot-game-conceptualized-by-reset-printed-delivered-and-fabricated-by-us.jpg" alt="Candy Crush installed">
+      <div class="game-label">Candy Crush XL</div>
+    </div>
+    <div class="game-card">
+      <img src="https://i.ibb.co/tw2NbbV1/people-playing-the-Candy-Crush-Large-16x16-foot-game-conceptualized-by-reset-printed-delivered-and-f.jpg" alt="Guests playing">
+      <div class="game-label">Guest Engagement</div>
+    </div>
+    <div class="game-card">
+      <img src="https://i.ibb.co/DDZS1QRX/CUSTOM-WEDDING-TAMBOLA-DESIGNED-BY-RESET-PRINTED-AND-DELIVERED-BY-US.jpg" alt="Wedding tambola">
+      <div class="game-label">Custom Tambola</div>
+    </div>
+    <div class="game-card">
+      <img src="https://i.ibb.co/tPMd822F/c-USTOM-BABY-NAME-REVEAL-HOUSIE-MADE-BY-RESET-PRINTED-AND-DELIVERED-Y-US.jpg" alt="Baby name reveal">
+      <div class="game-label">Baby Name Reveal</div>
+    </div>
+    <div class="game-card">
+      <img src="https://i.ibb.co/CpDyccBZ/Memory-Game-Desgined-and-conceptualized-by-RESET-and-excuted-by-us.jpg" alt="Memory game">
+      <div class="game-label">Memory Game</div>
+    </div>
+    <div class="game-card">
+      <img src="https://i.ibb.co/yFvK5wD1/CUSTOM-WEDDING-TAMBOLA-DESIGNED-BY-RESET-PRINTED-AND-DELIVERED-BY-US-CLOSEUP.jpg" alt="Tambola closeup">
+      <div class="game-label">Tambola Detail</div>
+    </div>
+  </div>
+  <div class="game-tag-strip">
+    <span class="g-tag">Candy Crush XL</span>
+    <span class="g-tag">Wedding Tambola</span>
+    <span class="g-tag">Memory Game</span>
+    <span class="g-tag">Baby Name Reveal Housie</span>
+    <span class="g-tag">Wedflix Sangeet Game</span>
+    <span class="g-tag">Any Custom Concept</span>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ NEON / LED ═══ -->
+<div class="sec" id="neon">
+  <div class="sec-head">
+    <span class="sec-num">09 — Neon, Glow & LED</span>
+    <div class="sec-title">Neon Signs &<br>LED Setups</div>
+    <p class="sec-blurb">Custom text, logo or shape. Starting ₹2,000. Perfect for stages, photo moments and brand activations.</p>
+  </div>
+  <div class="neon-cards">
+    <div class="neon-card">
+      <img src="https://i.ibb.co/7MWMYhW/LED-Setup-Mockup.jpg" alt="LED 1">
+      <div class="neon-card-label">LED Concept 1</div>
+    </div>
+    <div class="neon-card">
+      <img src="https://i.ibb.co/rGWx9pTw/LED-Setup-Mockup-2.jpg" alt="LED 2">
+      <div class="neon-card-label">LED Concept 2</div>
+    </div>
+    <div class="neon-card">
+      <img src="https://i.ibb.co/Txx4x7hF/LED-Setup-Mockup-3.jpg" alt="LED 3">
+      <div class="neon-card-label">LED Concept 3</div>
+    </div>
+    <div class="neon-card">
+      <img src="https://i.ibb.co/xSrx2z01/LED-Setup-Mockup-4.jpg" alt="LED 4">
+      <div class="neon-card-label">LED Concept 4</div>
+    </div>
+    <div class="neon-card">
+      <img src="https://i.ibb.co/Gv7Kmnxw/LED-Setup-Mockup-5.jpg" alt="LED 5">
+      <div class="neon-card-label">LED Concept 5</div>
+    </div>
+    <div class="neon-card">
+      <img src="https://i.ibb.co/67gfXCRm/LED-Setup-Mockup-6.jpg" alt="LED 6">
+      <div class="neon-card-label">LED Concept 6</div>
+    </div>
+  </div>
+  <div class="price-row">
+    <div class="price-pill"><div class="pp-name">Neon / Glow Sign</div><div class="pp-price pp-m">₹2,000+</div><div class="pp-note">custom text or logo</div></div>
+    <div class="price-pill"><div class="pp-name">LED Setup</div><div class="pp-price pp-c">Custom</div><div class="pp-note">concept + fabrication</div></div>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ APPAREL ═══ -->
+<div class="sec light" id="apparel">
+  <div class="sec-head">
+    <span class="sec-num">10 — Custom Apparel</span>
+    <div class="sec-title">Screen Print.<br>Your Crew. Your Brand.</div>
+    <p class="sec-blurb">Screen printing and digital print on T-shirts. Event crews, corporate gifting, branded merch.</p>
+  </div>
+  <div class="apparel-row">
+    <div class="apparel-item">
+      <img src="https://i.ibb.co/DfSSS5cc/screen-printing-being-done-on-a-tshirt.jpg" alt="Screen print process">
+    </div>
+    <div class="apparel-item">
+      <img src="https://i.ibb.co/3mmdrxm0/finished-screen-printing-after-being-done-on-a-tshirt.jpg" alt="Screen print finished">
+    </div>
+    <div class="apparel-item">
+      <img src="https://i.ibb.co/1Y0fc5Pb/custom-crew-printed-tshirt.jpg" alt="Custom crew tshirt">
+    </div>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ PRICING ═══ -->
+<div class="sec" id="pricing">
+  <div class="sec-head">
+    <span class="sec-num">Pricing Overview</span>
+    <div class="sec-title">Transparent.<br>No Surprises.</div>
+    <p class="sec-blurb">Starting prices. Final quotes within the hour — just WhatsApp us.</p>
+  </div>
+  <div class="pricing-table">
+    <div class="pt-row"><div><div class="pt-name">Flex Printing</div><div class="pt-note">standard & heavy-duty</div></div><div class="pt-price pt1">₹10 – ₹25/sqft</div></div>
+    <div class="pt-row"><div><div class="pt-name">Sunboard Print</div><div class="pt-note">solvent & eco-solvent</div></div><div class="pt-price pt2">₹60 – ₹170/sqft</div></div>
+    <div class="pt-row"><div><div class="pt-name">Vinyl Sticker</div><div class="pt-note">standard & non-residual</div></div><div class="pt-price pt3">₹25+/sqft</div></div>
+    <div class="pt-row"><div><div class="pt-name">Roll-Up Standee</div><div class="pt-note">premium quality</div></div><div class="pt-price pt4">₹2,500/pc</div></div>
+    <div class="pt-row"><div><div class="pt-name">Cutouts — Sunboard</div><div class="pt-note">custom flatbed-cut shapes</div></div><div class="pt-price pt5">₹75+/sqft</div></div>
+    <div class="pt-row"><div><div class="pt-name">Cutouts — MDF</div><div class="pt-note">premium finish</div></div><div class="pt-price pt6">₹95+/sqft</div></div>
+    <div class="pt-row"><div><div class="pt-name">Cutouts — Acrylic</div><div class="pt-note">glossy premium</div></div><div class="pt-price pt7">₹150+/sqft</div></div>
+    <div class="pt-row"><div><div class="pt-name">Photo Booth Props</div><div class="pt-note">40–60 pc assorted pack</div></div><div class="pt-price pt8">₹2,500/pack</div></div>
+    <div class="pt-row"><div><div class="pt-name">PVC ID Cards + Lanyards</div><div class="pt-note">full-colour print, 39 pcs</div></div><div class="pt-price pt1">₹3,275</div></div>
+    <div class="pt-row"><div><div class="pt-name">Luggage Tags — PVC / Paper / Acrylic</div><div class="pt-note">per piece</div></div><div class="pt-price pt2">₹8 – ₹32/pc</div></div>
+    <div class="pt-row"><div><div class="pt-name">Neon / Glow Sign</div><div class="pt-note">custom text or logo</div></div><div class="pt-price pt3">₹2,000+</div></div>
+  </div>
+</div>
+
+<div class="div4"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+
+<!-- ═══ CTA ═══ -->
+<div class="cta-block">
+  <div class="cta-block::before"></div>
+  <h2>Your event.<br><span class="m">Our</span> <span class="c">print.</span></h2>
+  <p>Tell us the event, theme, timeline. We handle design → print → delivery → install.</p>
+  <div class="cta-btns">
+    <a class="btn btn-m" href="https://wa.me/918910264234">WhatsApp Now</a>
+    <a class="btn btn-c" href="mailto:Eventprintingpress@gmail.com">Email a Brief</a>
+    <a class="btn btn-out" href="https://instagram.com/eventprintingpress">@eventprintingpress</a>
+  </div>
+  <div class="cta-meta">
+    <div class="cm-item"><strong>+91 89102 64234</strong><span>WhatsApp & Calls</span></div>
+    <div class="cm-item"><strong>Eventprintingpress@gmail.com</strong><span>Briefs & Quotes</span></div>
+    <div class="cm-item"><strong>Kolkata · Pan-India</strong><span>Installation & Delivery</span></div>
+    <div class="cm-item"><strong>UDYAM-WB-14-0220677</strong><span>Registered MSME</span></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="cmyk-bar" style="position:relative"><span class="c"></span><span class="m"></span><span class="y"></span><span class="k"></span></div>
+<div class="footer">
+  <div class="f-logo"><span class="c">E</span>VENT <span class="m">P</span>RINTING <span class="y">P</span>RESS</div>
+  <div class="f-dots"><span class="c"></span><span class="m"></span><span class="y"></span><span class="w"></span></div>
+  <div class="f-reg">AS Enterprise · UDYAM-WB-14-0220677<br>Trade Lic. 0917P14825404801 · Bidhannagar, Kolkata</div>
+</div>
+
+<!-- FLOATING WA BUTTON -->
+<a class="wa-float" href="https://wa.me/918910264234">
+  <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+  WhatsApp
+</a>
+
+<script>
+// Active nav highlight on scroll
+const sections = document.querySelectorAll('[id]');
+const navCats = document.querySelectorAll('.nav-cat');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(sec => {
+    if (window.scrollY >= sec.offsetTop - 80) current = sec.id;
+  });
+  navCats.forEach(cat => {
+    cat.classList.remove('active');
+    if (cat.getAttribute('href') === '#' + current) cat.classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
